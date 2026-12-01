@@ -153,6 +153,10 @@ class WorkflowComptableService
                 $this->fail('Le BRC quotidien lié doit être validé.');
             }
 
+            if ($locked->sortieCaisse && mb_strtolower(trim((string) $locked->description)) !== 'tva') {
+                $this->verifierFondsDisponibles($locked);
+            }
+
             $locked->update([
                 'journal_type_id' => $journalTypeId ?? $locked->journal_type_id,
                 'liste_des_comptes_id' => $compteId ?? $locked->liste_des_comptes_id,
@@ -267,6 +271,39 @@ class WorkflowComptableService
             ]);
             return $locked->refresh();
         });
+    }
+
+    /** Refuse a cash, bank, or mobile money disbursement that exceeds its journal balance. */
+    private function verifierFondsDisponibles(Journaux $journal): void
+    {
+        // Serialize validations for a given treasury account so simultaneous
+        // disbursements cannot spend the same available balance.
+        $type = JournalType::whereKey($journal->journal_type_id)->lockForUpdate()->first();
+        if (! $type || ! $type->est_tresorerie) {
+            return;
+        }
+
+        $mouvements = app(TreasuryMovementService::class)->query()
+            ->where('journal_type_id', $type->id)
+            ->where('statut', 'Validé')
+            ->selectRaw('COALESCE(SUM(entrees_cdf - sorties_cdf), 0) AS solde_cdf, COALESCE(SUM(entrees_usd - sorties_usd), 0) AS solde_usd')
+            ->first();
+        $monnaie = mb_strtoupper((string) $journal->monnaie);
+        $solde = (float) ($monnaie === 'USD' ? $mouvements->solde_usd : $mouvements->solde_cdf);
+
+        // Principal and TVA rows represent the same disbursement.
+        $montantDemande = (float) Journaux::query()
+            ->where('sortie_caisse_id', $journal->sortie_caisse_id)
+            ->where('monnaie', $monnaie)
+            ->selectRaw('COALESCE(SUM(sorties_cdf), 0) AS cdf, COALESCE(SUM(sorties_usd), 0) AS usd')
+            ->value($monnaie === 'USD' ? 'usd' : 'cdf');
+
+        if ($montantDemande > round($solde, 2)) {
+            $devise = $monnaie === 'USD' ? 'USD' : 'CDF';
+            $this->fail('Fonds insuffisants dans le journal '.$type->libelle.'. Disponible : '
+                .number_format(max(0, $solde), 2, ',', ' ').' '.$devise
+                .' ; sortie demandée : '.number_format($montantDemande, 2, ',', ' ').' '.$devise.'.');
+        }
     }
 
     public function reouvrirJournal(Journaux $journal): Journaux
