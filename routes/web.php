@@ -98,6 +98,8 @@ Route::middleware(['auth', 'force.password.change'])->group(function () {
             Route::get('/paie', [RessourceHumaineController::class, 'paie'])->middleware('can:viewPayroll')->name('paie');
             Route::get('/periodes-paie', [RhPeriodePaieController::class, 'index'])->middleware('can:viewPayroll')->name('periodes');
             Route::post('/periodes-paie', [RhPeriodePaieController::class, 'store'])->middleware('can:createPayroll')->name('periodes.store');
+            Route::put('/periodes-paie/{periode}', [RhPeriodePaieController::class, 'update'])->middleware('can:managePayrollPeriods')->name('periodes.update');
+            Route::delete('/periodes-paie/{periode}', [RhPeriodePaieController::class, 'destroy'])->middleware('can:managePayrollPeriods')->name('periodes.destroy');
             Route::patch('/periodes-paie/{periode}/statut', [RhPeriodePaieController::class, 'transition'])->middleware('can:validatePayroll')->name('periodes.transition');
             Route::get('/evaluations', [RessourceHumaineController::class, 'evaluations'])->middleware('can:manageEvaluations')->name('evaluations');
             Route::get('/rapports', [RessourceHumaineController::class, 'rapports'])->middleware('can:viewHRReports')->name('rapports');

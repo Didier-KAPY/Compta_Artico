@@ -97,6 +97,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manageHR', fn (User $user): bool => $user->hasRole(['Super Admin', 'Admin', 'Directeur Général', 'Gérant', 'Gerant']));
         Gate::define('approveHRLeave', fn (User $user): bool => $user->hasRole(['Super Admin', 'Admin', 'Directeur Général', 'Gérant', 'Gerant']));
         Gate::define('managePayroll', fn (User $user): bool => $user->hasRole(['Super Admin', 'DAF']));
+        Gate::define('managePayrollPeriods', function (User $user): bool {
+            $role = Str::lower(Str::ascii(trim((string) $user->role?->designation)));
+
+            return $user->isSuperAdmin() || $role === 'gerant';
+        });
         Gate::define('deleteHR', fn (User $user): bool => $user->hasRole(['Super Admin', 'Admin', 'Directeur Général', 'Gérant', 'Gerant']));
         Gate::define('viewBudget', fn (User $user): bool => $user->hasRole(['Super Admin','Admin','Directeur Général','Gérant','Gerant','DAF','Comptable']));
         Gate::define('createBudget', fn (User $user): bool => $user->hasRole(['Super Admin','DAF']));

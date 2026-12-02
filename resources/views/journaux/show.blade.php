@@ -328,6 +328,7 @@
                     <!-- Informations journal -->
 
                     @php
+    $verrouillerInfosTraitement = true;
                         $bonSortie = $journal->sortieCaisse;
                         $montantTraitement = (float) $journal->montant_ttc;
                         if ($montantTraitement <= 0) {
@@ -384,7 +385,8 @@
                                    name="nom_partenaire"
                                    id="nom_partenaire"
                                    value="{{ old('nom_partenaire', $beneficiaireTraitement) }}"
-                                   class="form-control @error('nom_partenaire') is-invalid @enderror"
+                                   class="form-control {{ $verrouillerInfosTraitement ? 'bg-light text-muted' : '' }} @error('nom_partenaire') is-invalid @enderror"
+                                   @if($verrouillerInfosTraitement) readonly aria-readonly="true" @endif
                                    maxlength="255">
                             @error('nom_partenaire')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
@@ -394,7 +396,8 @@
                                    name="telephone_partenaire"
                                    id="telephone_partenaire"
                                    value="{{ old('telephone_partenaire', $telephoneTraitement) }}"
-                                   class="form-control @error('telephone_partenaire') is-invalid @enderror"
+                                   class="form-control {{ $verrouillerInfosTraitement ? 'bg-light text-muted' : '' }} @error('telephone_partenaire') is-invalid @enderror"
+                                   @if($verrouillerInfosTraitement) readonly aria-readonly="true" @endif
                                    maxlength="50">
                             @error('telephone_partenaire')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
@@ -416,7 +419,8 @@
                         <label for="observation_traitement" class="form-label fw-bold">Observation</label>
                         <textarea name="observation"
                                   id="observation_traitement"
-                                  class="form-control @error('observation') is-invalid @enderror"
+                                  class="form-control {{ $verrouillerInfosTraitement ? 'bg-light text-muted' : '' }} @error('observation') is-invalid @enderror"
+                                  @if($verrouillerInfosTraitement) readonly aria-readonly="true" @endif
                                   rows="3"
                                   maxlength="2000"
                                   placeholder="Obligatoire en cas de rejet">{{ old('observation', $journal->observation) }}</textarea>
@@ -439,7 +443,8 @@
                     @can('rejeter', $journal)
                         <button type="submit"
                                 formaction="{{ route('journaux.rejeter',$journal->id) }}"
-                                class="btn btn-danger">
+                                class="btn btn-danger"
+                                data-unlock-observation-for-rejection>
                             <i class="bi bi-x-circle"></i>
                             Rejeter
                         </button>
@@ -534,6 +539,24 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTraitementJournal')).show();
+});
+</script>
+@endpush
+@endif
+@if($journal->statut === 'En attente')
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelector('[data-unlock-observation-for-rejection]')?.addEventListener('click', function (event) {
+        if (this.dataset.ready === 'true') return;
+        event.preventDefault();
+        const observation = document.getElementById('observation_traitement');
+        observation?.removeAttribute('readonly');
+        observation?.classList.remove('bg-light', 'text-muted');
+        this.dataset.ready = 'true';
+        this.lastChild.textContent = ' Confirmer le rejet';
+        observation?.focus();
+    });
 });
 </script>
 @endpush
