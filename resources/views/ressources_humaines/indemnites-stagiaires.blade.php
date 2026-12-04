@@ -11,7 +11,8 @@
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
     @can('createPayroll')
-    <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+    <div class="d-flex justify-content-end mb-3"><button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#nouvelleIndemnite" aria-expanded="{{ $errors->any() ? 'true' : 'false' }}" aria-controls="nouvelleIndemnite"><i class="bi bi-plus-circle me-1"></i>Nouvelle indemnité</button></div>
+    <div class="collapse @if($errors->any()) show @endif" id="nouvelleIndemnite"><div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
         <h5 class="fw-bold mb-3">Préparer une indemnité</h5>
         @if($employes->isEmpty())
             <div class="alert alert-info mb-0">Aucun stagiaire avec un contrat de stage actif. Créez et activez d’abord un contrat de type Stage.</div>
@@ -27,7 +28,7 @@
             <div class="col-12 text-end"><button class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Enregistrer pour validation</button></div>
         </form>
         @endif
-    </div></div>
+    </div></div></div>
     @endcan
 
     <form method="GET" action="{{ route('parametres.rh.indemnites-stagiaires') }}" class="card border-0 shadow-sm mb-3"><div class="card-body row g-3 align-items-end">
@@ -40,7 +41,7 @@
     <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
         <thead class="table-light"><tr><th>Période</th><th>Stagiaire</th><th>Contrat</th><th class="text-end">Indemnité</th><th>Statut</th><th>Date / référence du paiement</th><th>Actions</th></tr></thead>
         <tbody>@forelse($indemnites as $indemnite)
-            <tr><td>{{ str_pad((string)$indemnite->mois,2,'0',STR_PAD_LEFT) }}/{{ $indemnite->annee }}</td><td>{{ $indemnite->employe?->matricule }} — {{ $indemnite->employe?->nom }} {{ $indemnite->employe?->prenom }}</td><td>{{ $indemnite->contrat?->numero ?? '—' }}</td><td class="text-end fw-semibold">{{ number_format((float)$indemnite->montant,2,',',' ') }} {{ $indemnite->monnaie }}</td><td><span class="badge text-bg-{{ $indemnite->statut==='Payée'?'success':($indemnite->statut==='Validée'?'primary':'warning') }}">{{ $indemnite->statut }}</span>@if($indemnite->observation)<small class="d-block text-muted">{{ $indemnite->observation }}</small>@endif</td><td>{{ $indemnite->date_paiement?->format('d/m/Y') ?? '—' }}<small class="d-block text-muted">{{ $indemnite->reference_paiement ?? '—' }}</small></td><td class="text-nowrap">
+            <tr><td>{{ str_pad((string)$indemnite->mois,2,'0',STR_PAD_LEFT) }}/{{ $indemnite->annee }}</td><td>{{ $indemnite->employe?->matricule }} — {{ $indemnite->employe?->nom }} {{ $indemnite->employe?->prenom }}</td><td>{{ $indemnite->contrat?->numero ?? '—' }}</td><td class="text-end fw-semibold">{{ number_format((float)$indemnite->montant,2,',',' ') }} {{ $indemnite->monnaie }}</td><td><span class="badge text-bg-{{ $indemnite->statut==='Payée'?'success':($indemnite->statut==='Validée'?'primary':'warning') }}">{{ $indemnite->statut }}</span>@if($indemnite->observation)<small class="d-block text-muted">{{ $indemnite->observation }}</small>@endif</td><td>{{ $indemnite->date_paiement?->format('d/m/Y') ?? '—' }}<small class="d-block text-muted">{{ $indemnite->reference_paiement ?? '—' }}</small></td><td class="text-nowrap"><a class="btn btn-sm btn-outline-danger" href="{{ route('parametres.rh.indemnites-stagiaires.item-pdf',$indemnite) }}" title="Télécharger le PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</a> 
                 @can('validatePayroll')@if($indemnite->statut==='À valider')<form method="POST" action="{{ route('parametres.rh.indemnites-stagiaires.validate',$indemnite) }}" class="d-inline">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-success">Valider</button></form>@endif @endcan
                 @can('createPayroll')@if($indemnite->statut==='Validée')<form method="POST" action="{{ route('parametres.rh.indemnites-stagiaires.pay',$indemnite) }}" class="d-flex flex-wrap gap-1 mt-1">@csrf<input type="date" name="date_paiement" value="{{ now()->toDateString() }}" class="form-control form-control-sm" required><select name="mode_paiement" class="form-select form-select-sm" required><option value="">Mode</option>@foreach(['Espèces','Mobile Money','Virement bancaire','Chèque'] as $mode)<option>{{ $mode }}</option>@endforeach</select><input name="reference_paiement" class="form-control form-control-sm" placeholder="Référence (facultative)"><button class="btn btn-sm btn-primary">Payer</button></form>@endif @endcan
             </td></tr>

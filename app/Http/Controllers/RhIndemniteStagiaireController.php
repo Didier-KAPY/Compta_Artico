@@ -47,6 +47,21 @@ class RhIndemniteStagiaireController extends Controller
             ->download('indemnites-stagiaires-'.now()->format('Ymd-His').'.pdf');
     }
 
+    public function downloadOnePdf(Request $request, RhIndemniteStagiaire $indemnite, CurrentEntreprise $context)
+    {
+        $this->sameCompany($request, $indemnite, $context);
+        $indemnite->loadMissing(['employe', 'contrat']);
+        $entreprise = $context->for($request->user());
+        $gerant = app(\App\Services\RhPayslipSignatureService::class)->gerant($entreprise);
+
+        $nomStagiaire = $indemnite->employe?->matricule ?: (string) $indemnite->employe_id;
+        $nomFichier = sprintf('indemnite-stagiaire-%04d%02d-%s.pdf', $indemnite->annee, $indemnite->mois, $nomStagiaire);
+
+        return Pdf::loadView('ressources_humaines.indemnite-stagiaire-pdf', compact('entreprise', 'indemnite', 'gerant'))
+            ->setPaper('a4', 'portrait')
+            ->download($nomFichier);
+    }
+
     private function indemnitesQuery(Request $request, int $entrepriseId)
     {
         return RhIndemniteStagiaire::query()

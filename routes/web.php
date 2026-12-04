@@ -99,6 +99,7 @@ Route::middleware(['auth', 'force.password.change'])->group(function () {
             Route::get('/paie', [RessourceHumaineController::class, 'paie'])->middleware('can:viewPayroll')->name('paie');
             Route::get('/indemnites-stagiaires', [RhIndemniteStagiaireController::class, 'index'])->middleware('can:viewPayroll')->name('indemnites-stagiaires');
             Route::get('/indemnites-stagiaires/pdf', [RhIndemniteStagiaireController::class, 'downloadPdf'])->middleware('can:viewPayroll')->name('indemnites-stagiaires.pdf');
+            Route::get('/indemnites-stagiaires/{indemnite}/pdf', [RhIndemniteStagiaireController::class, 'downloadOnePdf'])->middleware('can:viewPayroll')->name('indemnites-stagiaires.item-pdf');
             Route::post('/indemnites-stagiaires', [RhIndemniteStagiaireController::class, 'store'])->middleware('can:createPayroll')->name('indemnites-stagiaires.store');
             Route::patch('/indemnites-stagiaires/{indemnite}/valider', [RhIndemniteStagiaireController::class, 'validateAllowance'])->middleware('can:validatePayroll')->name('indemnites-stagiaires.validate');
             Route::post('/indemnites-stagiaires/{indemnite}/payer', [RhIndemniteStagiaireController::class, 'pay'])->middleware('can:createPayroll')->name('indemnites-stagiaires.pay');
