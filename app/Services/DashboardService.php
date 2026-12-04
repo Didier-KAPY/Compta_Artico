@@ -230,6 +230,7 @@ class DashboardService
             ->selectRaw('COALESCE(SUM(entrees_usd), 0) AS entree_usd')
             ->selectRaw('COALESCE(SUM(sorties_usd), 0) AS sortie_usd')
             ->with('journalType.compte')
+            ->where('statut', 'Validé')
             ->whereHas('journalType', fn ($query) => $query->where('est_tresorerie', true))
             ->whereDate('date', '<=', now()->toDateString())
             ->groupBy('journal_type_id')

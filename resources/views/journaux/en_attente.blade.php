@@ -50,7 +50,7 @@
                         <th>Référence</th>
                         @if($afficherValidateur)<th>Validé par</th>@endif
                         <th>Date</th>
-                        <th>Partenaire</th>
+                        <th>Dénomination</th>
                         <th>Description</th>
                         <th>Monnaie</th>
                         <th class="text-end">Entrées CDF</th>

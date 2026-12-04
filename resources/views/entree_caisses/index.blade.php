@@ -48,7 +48,7 @@
                         <input type="date"
                                name="date_debut"
                                class="form-control"
-                               value="{{ request('date_debut') }}">
+                               value="{{ $dateDebut }}">
                     </div>
 
                     <div class="col-md-3">
@@ -56,7 +56,17 @@
                         <input type="date"
                                name="date_fin"
                                class="form-control"
-                               value="{{ request('date_fin') }}">
+                               value="{{ $dateFin }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label" for="statut">Statut</label>
+                        <select name="statut" id="statut" class="form-select">
+                            <option value="" @selected($statut === '')>Tous les statuts</option>
+                            @foreach(['En attente', 'Validé', 'Rejeté'] as $optionStatut)
+                                <option value="{{ $optionStatut }}" @selected($statut === $optionStatut)>{{ $optionStatut }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="col-md-2 d-flex align-items-end">
@@ -97,7 +107,7 @@
                                 <th>Validé par</th>
                             @endif
                             <th>Date</th>
-                            <th>Nom / partenaire</th>
+                            <th>Dénomination</th>
                             <th>Motif</th>
                             <th class="text-end">Montant</th>
                             <th>Monnaie</th>

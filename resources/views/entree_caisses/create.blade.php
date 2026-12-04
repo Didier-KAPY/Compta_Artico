@@ -81,9 +81,9 @@
                     </div>
                     <input type="hidden" id="taux_tva" value="{{ $tauxTva }}">
 
-                    <div class="col-12"><h6 class="fw-bold text-primary mb-0">Partenaire et paiement</h6></div>
+                    <div class="col-12"><h6 class="fw-bold text-primary mb-0">Dénomination et paiement</h6></div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label">Nom / partenaire</label>
+                        <label class="form-label">Dénomination</label>
                         <input type="text" name="nom_partenaire" value="{{ old('nom_partenaire') }}" class="form-control @error('nom_partenaire') is-invalid @enderror" required>
                         @error('nom_partenaire')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>

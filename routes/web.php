@@ -25,6 +25,7 @@ use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\RhDocumentController;
 use App\Http\Controllers\RhContratController;
 use App\Http\Controllers\RhPaieController;
+use App\Http\Controllers\RhIndemniteStagiaireController;
 use App\Http\Controllers\RhPayrollSettingController;
 use App\Http\Controllers\RhPresenceController;
 use App\Http\Controllers\QrAttendanceController;
@@ -96,6 +97,10 @@ Route::middleware(['auth', 'force.password.change'])->group(function () {
             Route::post('/presences/scanner', [QrAttendanceController::class, 'scan'])->middleware(['can:manageAttendance', 'throttle:60,1'])->name('presences.scan');
             Route::get('/conges', [RessourceHumaineController::class, 'conges'])->middleware('can:viewTeamLeaves')->name('conges');
             Route::get('/paie', [RessourceHumaineController::class, 'paie'])->middleware('can:viewPayroll')->name('paie');
+            Route::get('/indemnites-stagiaires', [RhIndemniteStagiaireController::class, 'index'])->middleware('can:viewPayroll')->name('indemnites-stagiaires');
+            Route::post('/indemnites-stagiaires', [RhIndemniteStagiaireController::class, 'store'])->middleware('can:createPayroll')->name('indemnites-stagiaires.store');
+            Route::patch('/indemnites-stagiaires/{indemnite}/valider', [RhIndemniteStagiaireController::class, 'validateAllowance'])->middleware('can:validatePayroll')->name('indemnites-stagiaires.validate');
+            Route::post('/indemnites-stagiaires/{indemnite}/payer', [RhIndemniteStagiaireController::class, 'pay'])->middleware('can:createPayroll')->name('indemnites-stagiaires.pay');
             Route::get('/periodes-paie', [RhPeriodePaieController::class, 'index'])->middleware('can:viewPayroll')->name('periodes');
             Route::post('/periodes-paie', [RhPeriodePaieController::class, 'store'])->middleware('can:createPayroll')->name('periodes.store');
             Route::put('/periodes-paie/{periode}', [RhPeriodePaieController::class, 'update'])->middleware('can:managePayrollPeriods')->name('periodes.update');
