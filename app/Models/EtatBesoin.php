@@ -33,8 +33,17 @@ class EtatBesoin extends Model
 
     public function scopeSansPieceJustificative($query)
     {
-        return $query->where(fn ($q) => $q->whereNull('piece_justificative')->orWhere('piece_justificative', ''))
-            ->where(fn ($q) => $q->whereNull('pieces_justificatives')->orWhereJsonLength('pieces_justificatives', 0));
+        return $query
+            ->where(fn ($q) => $q->whereNull('piece_justificative')->orWhere('piece_justificative', ''))
+            ->where(fn ($q) => $q->whereNull('pieces_justificatives')->orWhereJsonLength('pieces_justificatives', 0))
+            ->whereDoesntHave('sortieCaisses.journaux', function ($journal) {
+                $journal->where(function ($piece) {
+                    $piece->whereNotNull('piece_justificatif')->where('piece_justificatif', '<>', '');
+                })->orWhereHas('ecritures', function ($ecriture) {
+                    $ecriture->where(fn ($q) => $q->whereNotNull('piece_justificative')->where('piece_justificative', '<>', ''))
+                        ->orWhereJsonLength('pieces_justificatives', '>', 0);
+                });
+            });
     }
 
     public function scopePerimetreTechnique($query)

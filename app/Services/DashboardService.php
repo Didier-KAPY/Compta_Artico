@@ -170,8 +170,7 @@ class DashboardService
             $data['accounting_alerts'] = [
                 'etats_besoin_sans_piece' => EtatBesoin::query()
                     ->where('statut', 'Validé')
-                    ->where(fn ($query) => $query->whereNull('piece_justificative')->orWhere('piece_justificative', ''))
-                    ->where(fn ($query) => $query->whereNull('pieces_justificatives')->orWhereJsonLength('pieces_justificatives', 0))
+                    ->sansPieceJustificative()
                     ->count(),
             ];
         }
