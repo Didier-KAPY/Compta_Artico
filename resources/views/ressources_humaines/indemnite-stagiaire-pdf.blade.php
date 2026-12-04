@@ -4,22 +4,22 @@
     <meta charset="utf-8">
     <style>
         @page { margin: 38px; }
-        body { font-family: DejaVu Sans, sans-serif; color: #172033; font-size: 11px; }
-        .header { border-bottom: 3px solid #167c80; padding-bottom: 14px; margin-bottom: 24px; }
+        body { font-family: DejaVu Sans, sans-serif; color: #101828; font-size: 12px; font-weight: 600; }
+        .header { border-bottom: 4px solid #0f2744; padding-bottom: 14px; margin-bottom: 24px; }
         .logo { max-height: 58px; max-width: 115px; float: right; }
-        h1 { color: #0f2744; font-size: 21px; margin: 0 0 8px; }
-        h2 { color: #167c80; font-size: 13px; margin: 24px 0 9px; }
-        .muted { color: #667085; }
+        h1 { color: #0f2744; font-size: 21px; font-weight: 700; margin: 0 0 8px; }
+        h2 { color: #0f2744; font-size: 14px; font-weight: 700; margin: 24px 0 9px; }
+        .muted { color: #344054; font-weight: 600; }
         table { width: 100%; border-collapse: collapse; }
-        .details td { padding: 9px 8px; border-bottom: 1px solid #dbe2ea; }
-        .details td:first-child { width: 34%; color: #667085; }
-        .amount { margin: 22px 0; padding: 15px; background: #eef7f7; border-left: 4px solid #167c80; color: #0f2744; font-size: 17px; font-weight: bold; }
+        .details td { padding: 9px 8px; border-bottom: 1.5px solid #98a2b3; font-weight: 600; color: #101828; }
+        .details td:first-child { width: 34%; color: #344054; font-weight: 700; }
+        .amount { margin: 22px 0; padding: 15px; background: #0f766e; border-left: 5px solid #0f2744; color: #fff; font-size: 18px; font-weight: 700; }
         .signatures { width: 100%; margin-top: 42px; border-collapse: collapse; page-break-inside: avoid; }
-        .signatures td { width: 33.33%; text-align: center; vertical-align: top; padding: 8px; }
+        .signatures td { width: 33.33%; text-align: center; vertical-align: top; padding: 8px; font-weight: 700; color: #101828; }
         .signature-space { height: 82px; padding-top: 8px; }
         .signature-image { max-width: 140px; max-height: 72px; }
-        .sign-line { border-top: 1px solid #667085; padding-top: 6px; margin-top: 10px; }
-        .footer { position: fixed; bottom: -20px; left: 0; right: 0; border-top: 1px solid #ddd; padding-top: 7px; color: #667085; font-size: 9px; }
+        .sign-line { border-top: 1.5px solid #344054; padding-top: 6px; margin-top: 10px; font-weight: 700; }
+        .footer { position: fixed; bottom: -20px; left: 0; right: 0; border-top: 1px solid #667085; padding-top: 7px; color: #344054; font-size: 9px; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -33,7 +33,7 @@
     <h2>STAGIAIRE ET PÉRIODE</h2>
     <table class="details"><tbody>
         <tr><td>Nom complet</td><td>{{ trim(($indemnite->employe?->nom ?? '').' '.($indemnite->employe?->postnom ?? '').' '.($indemnite->employe?->prenom ?? '')) ?: '-' }}</td></tr>
-        <tr><td>Matricule</td><td>{{ $indemnite->employe?->matricule ?? '-' }}</td></tr>
+        <tr><td>Matricule</td><td>{{ preg_replace('/^(?=(?:DF|DT))/i', 'STG-', (string)($indemnite->employe?->matricule ?? '-')) }}</td></tr>
         <tr><td>Période concernée</td><td>{{ str_pad((string)$indemnite->mois,2,'0',STR_PAD_LEFT) }}/{{ $indemnite->annee }}</td></tr>
     </tbody></table>
 

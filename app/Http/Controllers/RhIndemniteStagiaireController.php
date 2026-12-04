@@ -18,17 +18,41 @@ class RhIndemniteStagiaireController extends Controller
     public function index(Request $request, CurrentEntreprise $context)
     {
         $entreprise = $context->for($request->user());
+        $periodeAnnee = $request->integer('annee') ?: now()->year;
+        $periodeMois = $request->integer('mois') ?: now()->month;
         $employes = Employe::query()
             ->where('entreprise_id', $entreprise->id)
             ->where('statut', 'Actif')
-            ->whereHas('contrats', fn ($query) => $query->where('type', 'Stage')->where('statut', 'Actif')->whereDate('date_debut', '<=', now()->toDateString())->where(fn ($dates) => $dates->whereNull('date_fin')->orWhereDate('date_fin', '>=', now()->toDateString())))
-            ->with(['contrats' => fn ($query) => $query->where('type', 'Stage')->where('statut', 'Actif')->whereDate('date_debut', '<=', now()->toDateString())->where(fn ($dates) => $dates->whereNull('date_fin')->orWhereDate('date_fin', '>=', now()->toDateString()))->latest('date_debut')])
+            ->whereHas('contrats', fn ($query) => $query->where('type', 'Stage')->where('statut', 'Actif'))
+            ->with(['contrats' => fn ($query) => $query->where('type', 'Stage')->where('statut', 'Actif')->latest('date_debut')])
             ->orderBy('nom')->get();
 
         $indemnites = $this->indemnitesQuery($request, $entreprise->id)
             ->paginate(20)->withQueryString();
 
-        return view('ressources_humaines.indemnites-stagiaires', compact('employes', 'indemnites'));
+        $debutPeriode = sprintf('%04d-%02d-01', $periodeAnnee, $periodeMois);
+        $finPeriode = date('Y-m-t', strtotime($debutPeriode));
+        $indemnitesPeriode = RhIndemniteStagiaire::query()->where('entreprise_id', $entreprise->id)
+            ->where('annee', $periodeAnnee)->where('mois', $periodeMois)->get()->keyBy('employe_id');
+        $suiviStagiaires = $employes->map(function (Employe $employe) use ($debutPeriode, $finPeriode, $indemnitesPeriode): array {
+            $contratPeriode = $employe->contrats->first(function (RhContrat $contrat) use ($debutPeriode, $finPeriode): bool {
+                $debut = $contrat->date_debut?->toDateString();
+                $fin = $contrat->date_fin?->toDateString();
+                return $debut && $debut <= $finPeriode && (! $fin || $fin >= $debutPeriode);
+            });
+            $contrat = $contratPeriode ?? $employe->contrats->first();
+            $indemnite = $indemnitesPeriode->get($employe->id);
+
+            return [
+                'employe' => $employe,
+                'contrat' => $contrat,
+                'indemnite' => $indemnite,
+                'contrat_couvre_periode' => (bool) $contratPeriode,
+                'statut' => $indemnite?->statut ?? ($contratPeriode ? 'À préparer' : 'Hors période du contrat'),
+            ];
+        });
+
+        return view('ressources_humaines.indemnites-stagiaires', compact('employes', 'indemnites', 'suiviStagiaires', 'periodeAnnee', 'periodeMois'));
     }
 
     public function downloadPdf(Request $request, CurrentEntreprise $context)

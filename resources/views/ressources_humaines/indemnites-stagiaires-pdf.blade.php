@@ -4,21 +4,21 @@
     <meta charset="utf-8">
     <style>
         @page { margin: 28px 30px 38px; }
-        body { font-family: DejaVu Sans, sans-serif; color: #172033; font-size: 9px; }
-        .header { border-bottom: 3px solid #167c80; padding-bottom: 10px; margin-bottom: 14px; }
+        body { font-family: DejaVu Sans, sans-serif; color: #101828; font-size: 10px; font-weight: 600; }
+        .header { border-bottom: 4px solid #0f2744; padding-bottom: 10px; margin-bottom: 14px; }
         .logo { max-height: 48px; max-width: 100px; float: right; }
         h1 { color: #0f2744; font-size: 18px; margin: 0 0 5px; }
-        .muted { color: #667085; }
-        .filters { margin: 8px 0 12px; padding: 7px; background: #f3f6f8; }
+        .muted { color: #344054; font-weight: 600; }
+        .filters { margin: 8px 0 12px; padding: 8px; background: #e4e7ec; color: #101828; font-weight: 600; }
         .summary { width: 100%; margin: 10px 0; border-collapse: separate; }
-        .summary td { padding: 7px; border: 1px solid #dbe2ea; }
-        .summary strong { color: #0f2744; font-size: 11px; }
+        .summary td { padding: 7px; border: 1.5px solid #667085; color: #101828; font-weight: 600; }
+        .summary strong { color: #0f2744; font-size: 12px; font-weight: 700; }
         table.rows { width: 100%; border-collapse: collapse; }
         .rows thead { display: table-header-group; }
         .rows th { background: #0f2744; color: #fff; padding: 7px 5px; text-align: left; }
-        .rows td { border-bottom: 1px solid #dbe2ea; padding: 6px 5px; vertical-align: top; }
-        .amount { text-align: right; white-space: nowrap; }
-        .footer { position: fixed; bottom: -23px; left: 0; right: 0; border-top: 1px solid #ddd; padding-top: 5px; color: #667085; font-size: 8px; }
+        .rows td { border-bottom: 1.5px solid #98a2b3; padding: 6px 5px; vertical-align: top; color: #101828; font-weight: 600; }
+        .amount { text-align: right; white-space: nowrap; font-weight: 700; }
+        .footer { position: fixed; bottom: -23px; left: 0; right: 0; border-top: 1px solid #667085; padding-top: 5px; color: #344054; font-size: 9px; font-weight: 600; }
         .page:after { content: counter(page); }
     </style>
 </head>
@@ -42,7 +42,7 @@
         @forelse($indemnites as $indemnite)
             <tr>
                 <td>{{ str_pad((string)$indemnite->mois,2,'0',STR_PAD_LEFT) }}/{{ $indemnite->annee }}</td>
-                <td>{{ $indemnite->employe?->matricule ?? '-' }}</td>
+                <td>{{ preg_replace('/^(?=(?:DF|DT))/i', 'STG-', (string)($indemnite->employe?->matricule ?? '-')) }}</td>
                 <td>{{ trim(($indemnite->employe?->nom ?? '').' '.($indemnite->employe?->postnom ?? '').' '.($indemnite->employe?->prenom ?? '')) ?: '-' }}</td>
                 <td>{{ $indemnite->contrat?->numero ?? '-' }}</td>
                 <td class="amount">{{ number_format((float)$indemnite->montant,2,',',' ') }} {{ $indemnite->monnaie }}</td>
