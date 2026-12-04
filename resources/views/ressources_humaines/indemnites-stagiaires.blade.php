@@ -5,7 +5,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div><h2 class="fw-bold mb-1">Indemnités des stagiaires</h2><p class="text-muted mb-0">Préparez, validez et enregistrez le paiement mensuel des stagiaires.</p></div>
-        <a href="{{ route('parametres.rh.paie') }}" class="btn btn-outline-primary"><i class="bi bi-cash-stack me-1"></i>Paie du personnel</a>
+        <div class="d-flex gap-2"><a href="{{ route('parametres.rh.indemnites-stagiaires.pdf', request()->only('annee','mois','statut')) }}" class="btn btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i>Télécharger PDF</a><a href="{{ route('parametres.rh.paie') }}" class="btn btn-outline-primary"><i class="bi bi-cash-stack me-1"></i>Paie du personnel</a></div>
     </div>
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif

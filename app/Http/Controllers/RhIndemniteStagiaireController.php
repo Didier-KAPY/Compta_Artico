@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class RhIndemniteStagiaireController extends Controller
 {
@@ -24,16 +25,37 @@ class RhIndemniteStagiaireController extends Controller
             ->with(['contrats' => fn ($query) => $query->where('type', 'Stage')->where('statut', 'Actif')->whereDate('date_debut', '<=', now()->toDateString())->where(fn ($dates) => $dates->whereNull('date_fin')->orWhereDate('date_fin', '>=', now()->toDateString()))->latest('date_debut')])
             ->orderBy('nom')->get();
 
-        $indemnites = RhIndemniteStagiaire::query()
-            ->with(['employe', 'contrat'])
-            ->where('entreprise_id', $entreprise->id)
-            ->when($request->filled('annee'), fn ($query) => $query->where('annee', $request->integer('annee')))
-            ->when($request->filled('mois'), fn ($query) => $query->where('mois', $request->integer('mois')))
-            ->when($request->filled('statut'), fn ($query) => $query->where('statut', $request->input('statut')))
-            ->orderByDesc('annee')->orderByDesc('mois')->orderBy('employe_id')
+        $indemnites = $this->indemnitesQuery($request, $entreprise->id)
             ->paginate(20)->withQueryString();
 
         return view('ressources_humaines.indemnites-stagiaires', compact('employes', 'indemnites'));
+    }
+
+    public function downloadPdf(Request $request, CurrentEntreprise $context)
+    {
+        $entreprise = $context->for($request->user());
+        $indemnites = $this->indemnitesQuery($request, $entreprise->id)->get();
+        $totaux = $indemnites->groupBy('monnaie')->map(fn ($rows) => $rows->sum(fn ($row) => (float) $row->montant));
+        $filtres = [
+            'Année' => $request->input('annee') ?: 'Toutes',
+            'Mois' => $request->filled('mois') ? str_pad((string) $request->integer('mois'), 2, '0', STR_PAD_LEFT) : 'Tous',
+            'Statut' => $request->input('statut') ?: 'Tous',
+        ];
+
+        return Pdf::loadView('ressources_humaines.indemnites-stagiaires-pdf', compact('entreprise', 'indemnites', 'totaux', 'filtres'))
+            ->setPaper('a4', 'landscape')
+            ->download('indemnites-stagiaires-'.now()->format('Ymd-His').'.pdf');
+    }
+
+    private function indemnitesQuery(Request $request, int $entrepriseId)
+    {
+        return RhIndemniteStagiaire::query()
+            ->with(['employe', 'contrat'])
+            ->where('entreprise_id', $entrepriseId)
+            ->when($request->filled('annee'), fn ($query) => $query->where('annee', $request->integer('annee')))
+            ->when($request->filled('mois'), fn ($query) => $query->where('mois', $request->integer('mois')))
+            ->when($request->filled('statut'), fn ($query) => $query->where('statut', $request->input('statut')))
+            ->orderByDesc('annee')->orderByDesc('mois')->orderBy('employe_id');
     }
 
     public function store(Request $request, CurrentEntreprise $context)
